@@ -366,59 +366,128 @@
         </div>
     </div>
 
-    <!-- MODAL INPUT KPI BULANAN -->
+        <!-- MODAL INPUT KPI BULANAN -->
     <div id="kpi-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[95vh] border border-slate-200">
-            <div class="bg-pln-blue text-white px-8 py-5 flex justify-between items-center shadow-md z-10"><h3 class="font-black text-xl" id="kpi-modal-title">⚙️ Eksekusi Data KPI Bulanan</h3><button onclick="closeModal('kpi-modal')" class="text-white/60 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center font-bold">&times;</button></div>
+            <div class="bg-pln-blue text-white px-8 py-5 flex justify-between items-center shadow-md z-10">
+                <h3 class="font-black text-xl" id="kpi-modal-title">⚙️ Eksekusi Data KPI Bulanan</h3>
+                <button type="button" onclick="closeModal('kpi-modal')" class="text-white/60 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center font-bold">&times;</button>
+            </div>
             <form id="kpi-form" onsubmit="saveDataBulanan(event)" class="p-6 md:p-8 overflow-y-auto flex-1 space-y-8 bg-slate-50">
                 <input type="hidden" id="form-id">
                 <div class="grid grid-cols-1 md:grid-cols-6 gap-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Unit / ULP</label><select id="form-unit" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></select></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kode KPI</label><input type="text" id="form-kode" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kategori</label><input type="text" id="form-kategori" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Tahun</label><input type="text" id="form-tahun" value="2026" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div class="md:col-span-3"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Nama KPI</label><input type="text" id="form-nama" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div class="md:col-span-1"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Satuan</label><input type="text" id="form-satuan" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Polaritas</label><select id="form-polaritas" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"><option value="Positif">Positif</option><option value="Negatif">Negatif</option></select></div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Unit / ULP</label>
+                        <select id="form-unit" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kode KPI</label>
+                        <input type="text" id="form-kode" required placeholder="K-01" class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kategori</label>
+                        <input type="text" id="form-kategori" required placeholder="Distribusi" class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Satuan</label>
+                        <input type="text" id="form-satuan" required placeholder="%, kali, jam" class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Tahun</label>
+                        <input type="number" id="form-tahun" required value="2026" class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Nama Indikator KPI</label>
+                        <input type="text" id="form-nama" required placeholder="Nama lengkap KPI..." class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Polaritas</label>
+                        <select id="form-polaritas" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                            <option value="Positif">Positif (Makin Besar Makin Baik)</option>
+                            <option value="Negatif">Negatif (Makin Kecil Makin Baik)</option>
+                        </select>
+                    </div>
                 </div>
-                <div><h4 class="font-black text-pln-blue mb-4 text-lg border-b-2 border-pln-cyan pb-2 inline-block">Target & Realisasi Bulanan</h4><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="monthly-inputs-container"></div></div>
-                <div class="flex justify-end space-x-3 pt-6 border-t bg-slate-50 py-4 -mx-8 px-8"><button type="button" onclick="closeModal('kpi-modal')" class="px-6 py-3 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batalkan</button><button type="submit" id="btn-save-modal" class="bg-pln-yellow text-pln-blue hover:bg-yellow-500 px-8 py-3 rounded-xl text-sm font-black shadow-lg transition">Simpan Data</button></div>
+
+                <div>
+                    <h4 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Target & Realisasi Bulanan (Januari – Desember)</h4>
+                    <div id="monthly-inputs-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('kpi-modal')" class="px-6 py-3 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batal</button>
+                    <button type="submit" id="btn-save-modal" class="bg-pln-blue text-white hover:bg-blue-800 px-8 py-3 rounded-xl text-sm font-black shadow-lg transition">Simpan Data</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL INPUT KONTRAK ANGGARAN -->
+    <!-- MODAL TAMBAH / EDIT KONTRAK -->
     <div id="kontrak-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col border border-slate-200">
-            <div class="bg-pln-blue text-white px-6 py-4 flex justify-between items-center"><h3 class="font-black text-lg">📝 Form Input Data Kontrak</h3><button onclick="closeModal('kontrak-modal')" class="text-xl font-bold hover:text-red-300">&times;</button></div>
-            <form id="form-kontrak" onsubmit="submitKontrak(event)" class="p-6 space-y-4 bg-slate-50 overflow-y-auto max-h-[80vh]">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[95vh] border border-slate-200">
+            <div class="bg-pln-blue text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-black text-lg">📄 Form Data Kontrak</h3>
+                <button type="button" onclick="closeModal('kontrak-modal')" class="text-xl font-bold hover:text-red-300">&times;</button>
+            </div>
+            <form id="form-kontrak" onsubmit="submitKontrak(event)" class="p-6 overflow-y-auto flex-1 space-y-4 bg-slate-50">
                 <input type="hidden" id="fk-id">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-1">Jenis Anggaran</label>
-                        <select id="fk-jenis" onchange="toggleFormFields()" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                        <select id="fk-jenis" onchange="toggleFormFields()" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white font-bold">
                             <option value="Investasi">Investasi</option>
                             <option value="Investasi Luncuran">Investasi Luncuran</option>
                             <option value="Operasi">Operasi</option>
                         </select>
                     </div>
-                    <div id="wrap-prk"><label class="block text-xs font-bold text-slate-500 mb-1">No PRK</label><input type="text" id="fk-prk" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">No Kontrak</label><input type="text" id="fk-nokontrak" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div id="wrap-unit"><label class="block text-xs font-bold text-slate-500 mb-1">Unit</label><select id="fk-unit" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white"></select></div>
-                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1">Uraian Pekerjaan</label><input type="text" id="fk-uraian" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Vendor Pelaksana</label><input type="text" id="fk-vendor" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div id="wrap-prk">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">No. PRK</label>
+                        <input type="text" id="fk-prk" placeholder="Nomor PRK" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div id="wrap-unit">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Unit</label>
+                        <select id="fk-unit" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">No. Kontrak</label>
+                        <input type="text" id="fk-nokontrak" required placeholder="Nomor Kontrak" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Uraian Pekerjaan</label>
+                        <input type="text" id="fk-uraian" required placeholder="Uraian pekerjaan..." class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Vendor / Pelaksana</label>
+                        <input type="text" id="fk-vendor" required placeholder="Nama Vendor" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-1">Status</label>
                         <select id="fk-status" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
-                            <option value="Draft">Draft</option><option value="On Progress">On Progress</option><option value="Pemberkasan">Pemberkasan</option><option value="Input VIP">Input VIP</option><option value="Terbayar">Terbayar</option>
+                            <option value="Draft">Draft</option>
+                            <option value="On Progress">On Progress</option>
+                            <option value="Pemberkasan">Pemberkasan</option>
+                            <option value="Input VIP">Input VIP</option>
+                            <option value="Terbayar">Terbayar</option>
                         </select>
                     </div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Mulai</label><input type="date" id="fk-tglmulai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Selesai</label><input type="date" id="fk-tglselesai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Nilai Kontrak + PPN (Rp)</label><input type="number" id="fk-nilai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
-                    <div id="wrap-eksekusi"><label class="block text-xs font-bold text-slate-500 mb-1">Nilai Eksekusi / Terbayar (Rp)</label><input type="number" id="fk-eksekusi" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Mulai</label>
+                        <input type="date" id="fk-tglmulai" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Selesai</label>
+                        <input type="date" id="fk-tglselesai" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Nilai Kontrak + PPN (Rp)</label>
+                        <input type="number" id="fk-nilai" required min="0" value="0" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white font-bold">
+                    </div>
+                    <div id="wrap-eksekusi">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Nilai Eksekusi / Terbayar (Rp)</label>
+                        <input type="number" id="fk-eksekusi" min="0" value="0" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white font-bold">
+                    </div>
                 </div>
-                <div class="flex justify-end gap-3 pt-6 border-t mt-4">
+                <div class="flex justify-end gap-3 pt-4 border-t mt-4">
                     <button type="button" onclick="closeModal('kontrak-modal')" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batal</button>
                     <button type="submit" id="btn-save-kontrak" class="bg-pln-blue text-white hover:bg-blue-800 px-6 py-2.5 rounded-lg text-sm font-bold shadow-md transition">Simpan Kontrak</button>
                 </div>
@@ -426,43 +495,191 @@
         </div>
     </div>
 
-<!-- JAVASCRIPT LOGIC -->
     <script>
+        // ==========================================
+        // KONFIGURASI API GOOGLE APPS SCRIPT
+        // ==========================================
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwyzTebOXSeFWCS0Vj5SSJAYT1e7u8Wf02A4Fw30hPM5LJL-G4wjWVHIcwja842j1Pn/exec';
+
         const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        let currentUser = null, kpiDataList = [], unitDataList = [], allPermissionsData = {};
+        let currentUser = null;
+        let unitDataList = [];
+        let kpiDataList = [];
+        let allPermissionsData = {};
         let dataAnggaran = { investasi: [], invLuncuran: [], operasi: [], master: [] };
-        let bigChartInstances = {}, anggaranChartInstance = null;
+        let bigChartInstances = {};
+        let anggaranChartInstance = null;
+        let toastTimer = null;
 
-        const formatRupiah = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
-
-        function showToast(msg, type='success') {
-            const t = document.getElementById('toast');
-            t.innerHTML = `<div class="flex items-center gap-2">${type === 'success' ? '✅' : '⚠️'} <span>${msg}</span></div>`;
-            t.className = `fixed top-5 right-5 z-[100] transform translate-y-0 opacity-100 transition-all duration-400 px-6 py-4 rounded-xl shadow-2xl text-white text-sm font-bold border-l-4 ${type==='success'?'bg-emerald-500 border-emerald-700':'bg-rose-500 border-rose-700'}`;
-            setTimeout(() => t.classList.replace('translate-y-0', 'translate-y-[-150px]'), 4000);
+        async function apiGet(action) {
+            const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const json = await res.json();
+            if (json.status === 'error') throw new Error(json.message || 'Gagal memuat data');
+            return json;
         }
 
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        async function apiPost(action, body = {}) {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari error CORS preflight
+                body: JSON.stringify({ action, ...body })
+            });
+            return res.json();
+        }
 
-        // --- AUTH ---
+        // --- HELPER UI ---
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.className = 'fixed top-5 right-5 z-[100] transform transition-all duration-300 px-6 py-4 rounded-xl shadow-2xl text-white text-sm font-bold border-l-4 ';
+            toast.className += (type === 'error')
+                ? 'bg-rose-600 border-rose-300 translate-y-0 opacity-100'
+                : 'bg-emerald-600 border-emerald-300 translate-y-0 opacity-100';
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-150px]', 'opacity-0');
+            }, 3500);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(Number(angka) || 0);
+        }
+
+        // --- LOGIN & LOGOUT ---
         function handleLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-login');
-            btn.innerText = "Memeriksa..."; btn.disabled = true;
-            google.script.run.withSuccessHandler(res => {
-                btn.innerText = "MASUK SISTEM"; btn.disabled = false;
-                if(res.status === 'success') { currentUser = res.user; initApp(); } 
-                else { showToast(res.message, 'error'); }
-            }).processLogin(document.getElementById('username').value, document.getElementById('password').value);
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            btn.innerText = 'MEMERIKSA...';
+            btn.disabled = true;
+
+            apiPost('processLogin', { username, password })
+                .then(res => {
+                    btn.innerText = 'MASUK SISTEM';
+                    btn.disabled = false;
+                    if (res.status === 'success') {
+                        currentUser = res.user;
+                        document.getElementById('user-initial').innerText = (currentUser.name || 'P').charAt(0).toUpperCase();
+                        showToast(`Selamat datang, ${currentUser.name}!`);
+                        initApp();
+                    } else {
+                        showToast(res.message || 'Login gagal!', 'error');
+                    }
+                })
+                .catch(err => {
+                    btn.innerText = 'MASUK SISTEM';
+                    btn.disabled = false;
+                    showToast('Gagal terhubung ke server: ' + err.message, 'error');
+                });
         }
 
         function handleLogout() {
-            currentUser = null; 
-            document.getElementById('main-page').classList.add('hidden');
-            document.getElementById('login-page').classList.remove('hidden'); 
+            currentUser = null;
             document.getElementById('login-form').reset();
-            Object.values(bigChartInstances).forEach(c => c.destroy());
-            if(anggaranChartInstance) anggaranChartInstance.destroy();
+            document.getElementById('main-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            showToast('Anda telah keluar dari aplikasi.');
+        }
+
+                // --- FORM KONTRAK MODAL ---
+        function toggleFormFields() {
+            const j = document.getElementById('fk-jenis').value; 
+            const isInv = (j === 'Investasi' || j === 'Investasi Luncuran');
+            document.getElementById('wrap-prk').classList.toggle('hidden', !isInv);
+            document.getElementById('wrap-unit').classList.toggle('hidden', !isInv);
+            document.getElementById('wrap-eksekusi').classList.toggle('hidden', !isInv);
+        }
+
+        function openKontrakModal() {
+            document.getElementById('form-kontrak').reset();
+            document.getElementById('fk-id').value = 'KTR-' + Date.now();
+            
+            const fkJenis = document.getElementById('fk-jenis');
+            fkJenis.value = document.getElementById('filter-jenis-anggaran').value;
+            fkJenis.disabled = false;
+            
+            toggleFormFields(); 
+            document.getElementById('kontrak-modal').classList.remove('hidden');
+        }
+        
+        function editKontrak(id) {
+            const jenis = document.getElementById('filter-jenis-anggaran').value;
+            const isInv = (jenis === 'Investasi' || jenis === 'Investasi Luncuran');
+            
+            const listK = isInv ? (jenis === 'Investasi' ? dataAnggaran.investasi : dataAnggaran.invLuncuran) : dataAnggaran.operasi;
+            const k = listK.find(item => item.id === id);
+            
+            if(!k) {
+                showToast("Data kontrak tidak ditemukan!", "error");
+                return;
+            }
+
+            document.getElementById('fk-id').value = k.id;
+            
+            const fkJenis = document.getElementById('fk-jenis');
+            fkJenis.value = jenis;
+            fkJenis.disabled = true; 
+
+            toggleFormFields();
+
+            if (isInv) {
+                document.getElementById('fk-prk').value = k.prk || '';
+                document.getElementById('fk-unit').value = k.unit || '';
+                document.getElementById('fk-eksekusi').value = k.eksekusi || 0;
+            }
+
+            document.getElementById('fk-nokontrak').value = k.no_kontrak || '';
+            document.getElementById('fk-uraian').value = k.uraian || '';
+            document.getElementById('fk-vendor').value = k.vendor || '';
+            document.getElementById('fk-status').value = k.status || '';
+            document.getElementById('fk-tglmulai').value = k.tgl_mulai || '';
+            document.getElementById('fk-tglselesai').value = k.tgl_selesai || '';
+            document.getElementById('fk-nilai').value = k.nilai || 0;
+
+            document.getElementById('kontrak-modal').classList.remove('hidden');
+        }
+
+        function submitKontrak(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-kontrak');
+            btn.innerText = "⏳ Menyimpan..."; btn.disabled = true;
+
+            const payload = {
+                id: document.getElementById('fk-id').value, jenis: document.getElementById('fk-jenis').value,
+                no_kontrak: document.getElementById('fk-nokontrak').value, uraian: document.getElementById('fk-uraian').value,
+                vendor: document.getElementById('fk-vendor').value, status: document.getElementById('fk-status').value,
+                tgl_mulai: document.getElementById('fk-tglmulai').value, tgl_selesai: document.getElementById('fk-tglselesai').value,
+                nilai: parseFloat(document.getElementById('fk-nilai').value) || 0,
+                prk: document.getElementById('fk-prk').value || '', unit: document.getElementById('fk-unit').value || '',
+                eksekusi: parseFloat(document.getElementById('fk-eksekusi').value) || 0
+            };
+
+            apiPost('saveKontrak', { payload })
+                .then(res => {
+                    btn.innerText = "Simpan Kontrak"; btn.disabled = false;
+                    if(res.status === 'success') { showToast("Kontrak berhasil disimpan!"); closeModal('kontrak-modal'); fetchAnggaranData(); }
+                    else { showToast(res.message, 'error'); }
+                })
+                .catch(err => {
+                    btn.innerText = "Simpan Kontrak"; btn.disabled = false;
+                    showToast("Server Error: " + err.message, 'error');
+                });
         }
 
         function initApp() {
@@ -515,17 +732,22 @@
 
         // --- DASHBOARD KPI ---
         function loadInitialData() {
-            google.script.run.withSuccessHandler(units => {
-                unitDataList = units; 
-                populateUnitDropdowns(); 
-                renderUnitsList();
-                google.script.run.withSuccessHandler(data => { 
-                    kpiDataList = data; 
+            apiGet('getUnits')
+                .then(resUnits => {
+                    unitDataList = resUnits.data; 
+                    populateUnitDropdowns(); 
+                    renderUnitsList();
+                    return apiGet('getKpiData');
+                })
+                .then(resKpi => {
+                    kpiDataList = resKpi.data; 
                     renderDashboard(); 
                     renderKpiTable(); 
-                }).getKpiData();
-                if (currentUser && currentUser.perms.roles) loadUsers();
-            }).getUnits();
+                    if (currentUser && currentUser.perms.roles) loadUsers();
+                })
+                .catch(err => {
+                    showToast("Gagal memuat data awal: " + err.message, 'error');
+                });
         }
 
         function populateUnitDropdowns() {
@@ -625,7 +847,7 @@
             });
         }
 
-// --- INPUT KPI & MODAL KPI ---
+        // --- INPUT KPI & MODAL KPI ---
         function renderKpiTable() {
             const unitFilter = document.getElementById('filter-unit-kpi').value;
             const tbody = document.getElementById('kpi-table-body');
@@ -713,7 +935,7 @@
         function saveDataBulanan(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-save-modal');
-            btn.innerText = "⏳ Menyimpan Data...";  btn.disabled = true;
+            btn.innerText = "⏳ Menyimpan Data..."; btn.disabled = true;
             btn.classList.add('opacity-80', 'cursor-not-allowed');
 
             const payload = {
@@ -730,22 +952,29 @@
                 });
             }
 
-            google.script.run
-                .withSuccessHandler(res => {
+            apiPost('saveKpiData', { payload })
+                .then(res => {
                     btn.innerText = "Simpan Data"; btn.disabled = false; btn.classList.remove('opacity-80', 'cursor-not-allowed');
                     if(res.status === 'success') {
                         showToast("Data KPI berhasil disimpan ke server!"); closeModal('kpi-modal'); loadInitialData(); 
                     } else { showToast("Gagal menyimpan: " + res.message, 'error'); }
                 })
-                .withFailureHandler(err => {
+                .catch(err => {
                     btn.innerText = "Simpan Data"; btn.disabled = false; btn.classList.remove('opacity-80', 'cursor-not-allowed');
                     showToast("Server Error: " + err.message, 'error');
-                }).saveKpiData(payload); 
+                }); 
         }
 
         // --- DASHBOARD ANGGARAN & KONTRAK ---
         function fetchAnggaranData() {
-            google.script.run.withSuccessHandler(data => { dataAnggaran = data; renderAnggaranDashboard(); }).getKontrakData();
+            apiGet('getKontrakData')
+                .then(res => {
+                    dataAnggaran = res.data;
+                    renderAnggaranDashboard();
+                })
+                .catch(err => {
+                    showToast("Gagal memuat data anggaran: " + err.message, 'error');
+                });
         }
 
         function getStatusBadge(status) {
@@ -888,91 +1117,16 @@
             const jenis = document.getElementById('fp-jenis').value;
             const pagu = parseFloat(document.getElementById('fp-nilai').value) || 0;
 
-            google.script.run.withSuccessHandler(res => {
-                btn.innerText = "Simpan Pagu"; btn.disabled = false;
-                if(res.status === 'success') { showToast("Pagu Anggaran berhasil diupdate!"); closeModal('pagu-modal'); fetchAnggaranData(); }
-                else { showToast(res.message, 'error'); }
-            }).updatePaguAnggaran(jenis, pagu);
-        }
-
-        // --- FORM KONTRAK MODAL ---
-        function toggleFormFields() {
-            const j = document.getElementById('fk-jenis').value; 
-            const isInv = (j === 'Investasi' || j === 'Investasi Luncuran');
-            document.getElementById('wrap-prk').classList.toggle('hidden', !isInv);
-            document.getElementById('wrap-unit').classList.toggle('hidden', !isInv);
-            document.getElementById('wrap-eksekusi').classList.toggle('hidden', !isInv);
-        }
-
-        function openKontrakModal() {
-            document.getElementById('form-kontrak').reset();
-            document.getElementById('fk-id').value = 'KTR-' + Date.now();
-            
-            const fkJenis = document.getElementById('fk-jenis');
-            fkJenis.value = document.getElementById('filter-jenis-anggaran').value;
-            fkJenis.disabled = false;
-            
-            toggleFormFields(); 
-            document.getElementById('kontrak-modal').classList.remove('hidden');
-        }
-        
-        function editKontrak(id) {
-            const jenis = document.getElementById('filter-jenis-anggaran').value;
-            const isInv = (jenis === 'Investasi' || jenis === 'Investasi Luncuran');
-            
-            const listK = isInv ? (jenis === 'Investasi' ? dataAnggaran.investasi : dataAnggaran.invLuncuran) : dataAnggaran.operasi;
-            const k = listK.find(item => item.id === id);
-            
-            if(!k) {
-                showToast("Data kontrak tidak ditemukan!", "error");
-                return;
-            }
-
-            document.getElementById('fk-id').value = k.id;
-            
-            const fkJenis = document.getElementById('fk-jenis');
-            fkJenis.value = jenis;
-            fkJenis.disabled = true; 
-
-            toggleFormFields();
-
-            if (isInv) {
-                document.getElementById('fk-prk').value = k.prk || '';
-                document.getElementById('fk-unit').value = k.unit || '';
-                document.getElementById('fk-eksekusi').value = k.eksekusi || 0;
-            }
-
-            document.getElementById('fk-nokontrak').value = k.no_kontrak || '';
-            document.getElementById('fk-uraian').value = k.uraian || '';
-            document.getElementById('fk-vendor').value = k.vendor || '';
-            document.getElementById('fk-status').value = k.status || '';
-            document.getElementById('fk-tglmulai').value = k.tgl_mulai || '';
-            document.getElementById('fk-tglselesai').value = k.tgl_selesai || '';
-            document.getElementById('fk-nilai').value = k.nilai || 0;
-
-            document.getElementById('kontrak-modal').classList.remove('hidden');
-        }
-
-        function submitKontrak(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btn-save-kontrak');
-            btn.innerText = "⏳ Menyimpan..."; btn.disabled = true;
-
-            const payload = {
-                id: document.getElementById('fk-id').value, jenis: document.getElementById('fk-jenis').value,
-                no_kontrak: document.getElementById('fk-nokontrak').value, uraian: document.getElementById('fk-uraian').value,
-                vendor: document.getElementById('fk-vendor').value, status: document.getElementById('fk-status').value,
-                tgl_mulai: document.getElementById('fk-tglmulai').value, tgl_selesai: document.getElementById('fk-tglselesai').value,
-                nilai: parseFloat(document.getElementById('fk-nilai').value) || 0,
-                prk: document.getElementById('fk-prk').value || '', unit: document.getElementById('fk-unit').value || '',
-                eksekusi: parseFloat(document.getElementById('fk-eksekusi').value) || 0
-            };
-
-            google.script.run.withSuccessHandler(res => {
-                btn.innerText = "Simpan Kontrak"; btn.disabled = false;
-                if(res.status === 'success') { showToast("Kontrak berhasil disimpan!"); closeModal('kontrak-modal'); fetchAnggaranData(); }
-                else { showToast(res.message, 'error'); }
-            }).saveKontrak(payload);
+            apiPost('updatePaguAnggaran', { jenis, paguBaru: pagu })
+                .then(res => {
+                    btn.innerText = "Simpan Pagu"; btn.disabled = false;
+                    if(res.status === 'success') { showToast("Pagu Anggaran berhasil diupdate!"); closeModal('pagu-modal'); fetchAnggaranData(); }
+                    else { showToast(res.message, 'error'); }
+                })
+                .catch(err => {
+                    btn.innerText = "Simpan Pagu"; btn.disabled = false;
+                    showToast("Server Error: " + err.message, 'error');
+                });
         }
 
         // --- MANAJEMEN UNIT & ROLES ---
@@ -982,31 +1136,45 @@
 
         function saveUnit(e) {
             e.preventDefault();
-            google.script.run.withSuccessHandler(() => {
-                document.getElementById('new-unit-name').value = '';
-                showToast("Unit baru berhasil ditambahkan!");
-                loadInitialData();
-            }).saveUnitData(document.getElementById('new-unit-name').value);
+            const namaUnit = document.getElementById('new-unit-name').value;
+            apiPost('saveUnitData', { namaUnit })
+                .then(res => {
+                    if (res.status === 'success') {
+                        document.getElementById('new-unit-name').value = '';
+                        showToast("Unit baru berhasil ditambahkan!");
+                        loadInitialData();
+                    } else {
+                        showToast("Gagal menambahkan unit: " + (res.message || ''), 'error');
+                    }
+                })
+                .catch(err => {
+                    showToast("Server Error: " + err.message, 'error');
+                });
         }
 
         function loadUsers() {
-            google.script.run.withSuccessHandler(res => {
-                allPermissionsData = res.perms; 
-                document.getElementById('roles-container').innerHTML = `
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 border-b-2 border-slate-200">
-                            <tr><th class="p-4 text-pln-blue font-bold">Nama User</th><th class="p-4 text-pln-blue font-bold">Role Aktif</th><th class="p-4 text-center text-pln-blue font-bold">Aksi</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            ${res.users.map(u => `
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="p-4"><div class="font-bold text-slate-700">${u.name}</div><div class="text-[10px] font-bold text-slate-400 mt-1 uppercase">@${u.username}</div></td>
-                                <td class="p-4"><span class="bg-pln-yellow/20 border border-pln-yellow/50 text-yellow-700 px-3 py-1 rounded-full font-bold text-[10px] uppercase shadow-sm">${u.role}</span></td>
-                                <td class="p-4 text-center"><button type="button" onclick="editUserRole('${u.id}', '${u.name}', '${u.role}')" class="bg-slate-200 hover:bg-slate-300 text-pln-blue px-4 py-2 rounded-lg text-xs font-black shadow-sm transition-transform transform hover:-translate-y-0.5">⚙️ Setting</button></td>
-                            </tr>`).join('')}
-                        </tbody>
-                    </table>`;
-            }).getUsersAndPerms(); 
+            apiGet('getUsersAndPerms')
+                .then(res => {
+                    const data = res.data;
+                    allPermissionsData = data.perms;
+                    document.getElementById('roles-container').innerHTML = `
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 border-b-2 border-slate-200">
+                                <tr><th class="p-4 text-pln-blue font-bold">Nama User</th><th class="p-4 text-pln-blue font-bold">Role Aktif</th><th class="p-4 text-center text-pln-blue font-bold">Aksi</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${data.users.map(u => `
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="p-4"><div class="font-bold text-slate-700">${u.name}</div><div class="text-[10px] font-bold text-slate-400 mt-1 uppercase">@${u.username}</div></td>
+                                    <td class="p-4"><span class="bg-pln-yellow/20 border border-pln-yellow/50 text-yellow-700 px-3 py-1 rounded-full font-bold text-[10px] uppercase shadow-sm">${u.role}</span></td>
+                                    <td class="p-4 text-center"><button type="button" onclick="editUserRole('${u.id}', '${u.name}', '${u.role}')" class="bg-slate-200 hover:bg-slate-300 text-pln-blue px-4 py-2 rounded-lg text-xs font-black shadow-sm transition-transform transform hover:-translate-y-0.5">⚙️ Setting</button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>`;
+                })
+                .catch(err => {
+                    showToast("Gagal memuat daftar user: " + err.message, 'error');
+                });
         }
 
         function editUserRole(id, name, role) {
@@ -1044,35 +1212,17 @@
                 anggaran: document.getElementById('perm-anggaran').checked
             };
 
-            google.script.run.withSuccessHandler(res => {
-                btn.innerText = "💾 SIMPAN KONFIGURASI AKSES"; btn.disabled = false;
-                if(res.status === 'success') { showToast(`Akses untuk ${roleName} berhasil disimpan!`); loadUsers(); } 
-                else { showToast("Gagal menyimpan: " + res.message, 'error'); }
-            }).updateUserAccess(userId, roleName, payload);
+            apiPost('updateUserAccess', { userId, newRoleName: roleName, permsObj: payload })
+                .then(res => {
+                    btn.innerText = "💾 SIMPAN KONFIGURASI AKSES"; btn.disabled = false;
+                    if(res.status === 'success') { showToast(`Akses untuk ${roleName} berhasil disimpan!`); loadUsers(); } 
+                    else { showToast("Gagal menyimpan: " + res.message, 'error'); }
+                })
+                .catch(err => {
+                    btn.innerText = "💾 SIMPAN KONFIGURASI AKSES"; btn.disabled = false;
+                    showToast("Server Error: " + err.message, 'error');
+                });
         }
-
-
-
-const API_URL = https://script.google.com/macros/s/AKfycbwyzTebOXSeFWCS0Vj5SSJAYT1e7u8Wf02A4Fw30hPM5LJL-G4wjWVHIcwja842j1Pn/exec;
-
-async function apiGet(action) {
-  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
-    method: 'GET',
-    redirect: 'follow'
-  });
-  return res.json();
-}
-
-async function apiPost(action, body = {}) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, ...body })
-  });
-  return res.json();
-}
-
     </script>
 </body>
 </html>
