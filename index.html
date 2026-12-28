@@ -511,10 +511,11 @@
         let anggaranChartInstance = null;
         let toastTimer = null;
 
-        async function apiGet(action) {
+                async function apiGet(action) {
             const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
                 method: 'GET',
-                redirect: 'follow'
+                redirect: 'follow',
+                credentials: 'omit'
             });
             const json = await res.json();
             if (json.status === 'error') throw new Error(json.message || 'Gagal memuat data');
@@ -525,11 +526,12 @@
             const res = await fetch(API_URL, {
                 method: 'POST',
                 redirect: 'follow',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari error CORS preflight
+                credentials: 'omit',
                 body: JSON.stringify({ action, ...body })
             });
             return res.json();
         }
+
 
         // --- HELPER UI ---
         function showToast(message, type = 'success') {
