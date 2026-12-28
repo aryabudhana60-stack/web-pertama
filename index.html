@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaringan UP3 FBT - PLN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { pln: { blue: '#0054a6', cyan: '#00a2e9', yellow: '#fdb714' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 right-5 z-[100] transform translate-y-[-150px] opacity-0 transition-all duration-300 px-6 py-4 rounded-xl shadow-2xl text-white text-sm font-bold border-l-4"></div>
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-page" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-pln-blue to-pln-cyan">
+        <div class="bg-white/95 backdrop-blur-md p-10 rounded-3xl shadow-2xl w-full max-w-md border border-white/20">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-pln-yellow text-pln-blue font-black text-3xl mb-4 shadow-lg border-4 border-white">PLN</div>
+                <h1 class="text-2xl font-black text-pln-blue tracking-tight">Jaringan UP3 FBT</h1>
+                <p class="text-sm text-slate-500 mt-2 font-medium">Dashboard Kinerja & Anggaran</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-pln-blue mb-2">Username</label>
+                    <input type="text" id="username" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pln-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-pln-blue mb-2">Password</label>
+                    <input type="password" id="password" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pln-cyan focus:outline-none">
+                </div>
+                <button type="submit" id="btn-login" class="w-full bg-pln-yellow hover:bg-yellow-400 text-pln-blue font-black text-lg py-3.5 px-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">MASUK SISTEM</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HALAMAN UTAMA (DASHBOARD) -->
+    <div id="main-page" class="hidden flex-1 flex flex-col md:flex-row h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-72 bg-pln-blue text-white flex flex-col shadow-2xl z-20">
+            <div class="p-6 border-b border-white/10 flex items-center space-x-4 bg-black/10">
+                <div class="w-12 h-12 bg-pln-yellow text-pln-blue font-black rounded-xl flex items-center justify-center text-xl shadow-md"><span id="user-initial">P</span></div>
+                <div class="overflow-hidden">
+                    <h2 class="font-bold text-white text-sm truncate" id="user-fullname">Nama User</h2>
+                    <span class="inline-block mt-1 px-2 py-0.5 bg-pln-cyan text-white text-[10px] rounded-full font-bold tracking-wider uppercase" id="user-role-badge">Role</span>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto pb-10">
+                <!-- GROUP 1: KINERJA JARINGAN -->
+                <div id="menu-group-kinerja" class="hidden">
+                    <div class="px-4 py-3 mt-2"><p class="text-[10px] font-black text-pln-cyan uppercase tracking-widest">Kinerja Jaringan</p></div>
+                    <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" class="hidden w-full text-left px-4 py-3 rounded-xl font-medium text-sm transition-all flex items-center gap-3">
+                        <span class="text-lg">📊</span> Dashboard Kinerja
+                    </button>
+                    <button onclick="switchTab('input')" id="btn-tab-input" class="hidden w-full text-left px-4 py-3 rounded-xl font-medium text-sm transition-all flex items-center gap-3 mt-1">
+                        <span class="text-lg">📝</span> Eksekusi KPI
+                    </button>
+                </div>
+
+                <!-- GROUP 2: PENGELOLAAN ANGGARAN -->
+                <div id="menu-group-anggaran" class="hidden">
+                    <div class="px-4 py-3 mt-4 border-t border-white/10"><p class="text-[10px] font-black text-pln-cyan uppercase tracking-widest">Manajemen Keuangan</p></div>
+                    <button onclick="switchTab('anggaran')" id="btn-tab-anggaran" class="hidden w-full text-left px-4 py-3 rounded-xl font-medium text-sm transition-all flex items-center gap-3">
+                        <span class="text-lg">💰</span> Pengelolaan Anggaran
+                    </button>
+                </div>
+
+                <!-- GROUP 3: ADMINISTRATOR -->
+                <div id="menu-group-admin" class="hidden">
+                    <div class="px-4 py-3 mt-4 border-t border-white/10"><p class="text-[10px] font-black text-pln-cyan uppercase tracking-widest">Administrator</p></div>
+                    <button onclick="switchTab('units')" id="btn-tab-units" class="hidden w-full text-left px-4 py-3 rounded-xl font-medium text-sm transition-all flex items-center gap-3">
+                        <span class="text-lg">🏢</span> Kelola Unit ULP
+                    </button>
+                    <button onclick="switchTab('roles')" id="btn-tab-roles" class="hidden w-full text-left px-4 py-3 rounded-xl font-medium text-sm transition-all flex items-center gap-3 mt-1">
+                        <span class="text-lg">👥</span> Manajemen Role
+                    </button>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-white/10 bg-black/5">
+                <button onclick="handleLogout()" class="w-full text-left px-4 py-3 rounded-xl text-red-300 hover:bg-red-500/20 font-bold text-sm transition-all flex items-center gap-3">
+                    <span>🚪</span> Keluar Aplikasi
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50 w-full relative">
+            
+            <!-- SECTION 1: DASHBOARD KINERJA -->
+            <section id="tab-dashboard" class="hidden space-y-6 pb-10">
+                <div class="flex flex-col md:flex-row justify-between items-center bg-white p-5 rounded-2xl shadow-sm border gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-pln-blue">Dashboard Kinerja</h2>
+                        <p class="text-xs text-slate-500 font-medium">Pantauan realisasi KPI dan performa unit</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <select id="filter-unit-dashboard" onchange="renderDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-pln-blue focus:ring-2 focus:ring-pln-cyan outline-none"></select>
+                        <select id="filter-bulan" onchange="renderDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-pln-blue focus:ring-2 focus:ring-pln-cyan outline-none">
+                            <option value="all">Kumulatif (Des)</option>
+                            <option value="0">Januari</option><option value="1">Februari</option><option value="2">Maret</option><option value="3">April</option><option value="4">Mei</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">Agustus</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">Desember</option>
+                        </select>
+                        <button onclick="loadInitialData()" class="bg-pln-cyan hover:bg-cyan-500 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md transition-transform transform hover:-translate-y-0.5">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-gradient-to-br from-[#5e2a84] to-[#7b3ba6] rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10"><h6 class="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">Total KPI Unit</h6><h2 id="card-total-kpi" class="text-4xl font-black">0</h2></div><span class="absolute -bottom-4 -right-2 text-7xl opacity-20">📊</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-[#c218b8] to-[#d630cd] rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10"><h6 class="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">Rata-rata Capaian</h6><h2 id="card-avg-capaian" class="text-4xl font-black">0%</h2></div><span class="absolute -bottom-4 -right-2 text-7xl opacity-20">📈</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-[#10b981] to-[#047857] rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10"><h6 class="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">KPI Tercapai (≥100%)</h6><h2 id="card-tercapai" class="text-4xl font-black">0</h2></div><span class="absolute -bottom-4 -right-2 text-7xl opacity-20">✅</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-[#e11d48] to-[#be123c] rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10"><h6 class="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">KPI Perlu Perhatian</h6><h2 id="card-belum" class="text-4xl font-black">0</h2></div><span class="absolute -bottom-4 -right-2 text-7xl opacity-20">⚠️</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-black text-pln-blue mb-4 uppercase tracking-wide border-b pb-2">Tren Grafik Realisasi Unit</h3>
+                    <div id="charts-grid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-slate-50 border-b border-slate-200 p-4 flex justify-between items-center">
+                        <h3 class="font-bold text-sm uppercase text-pln-blue">Tabel Rincian Kinerja</h3>
+                    </div>
+                    <div class="overflow-x-auto overflow-y-auto max-h-[350px]">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-white text-slate-500 uppercase border-b sticky top-0 z-10 shadow-sm">
+                                <tr>
+                                    <th class="p-3 font-bold">KPI & Unit</th>
+                                    <th class="p-3 text-center font-bold">Polaritas</th>
+                                    <th class="p-3 text-center font-bold">Target</th>
+                                    <th class="p-3 text-center font-bold">Realisasi</th>
+                                    <th class="p-3 text-center font-bold">Capaian</th>
+                                    <th class="p-3 text-center font-bold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekapan-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: INPUT EKSEKUSI KPI -->
+            <section id="tab-input" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border flex justify-between items-center">
+                    <div><h2 class="text-2xl font-black text-pln-blue">Eksekusi Data KPI</h2></div>
+                    <div class="flex gap-3">
+                        <select id="filter-unit-kpi" onchange="renderKpiTable()" class="bg-slate-50 border rounded-xl px-4 py-2.5 text-sm font-bold text-pln-blue outline-none focus:ring-2 focus:ring-pln-cyan"></select>
+                        <button onclick="openKpiModal()" id="btn-tambah-kpi" class="bg-pln-yellow text-pln-blue font-black py-2.5 px-6 rounded-xl shadow-md hidden">+ Buat KPI Baru</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border shadow-lg overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-pln-blue text-white text-xs uppercase border-b">
+                            <tr><th class="p-4">Unit</th><th class="p-4">Kode & Nama KPI</th><th class="p-4 text-center">Tahun</th><th class="p-4 text-center">Tindakan</th></tr>
+                        </thead>
+                        <tbody id="kpi-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 3: PENGELOLAAN ANGGARAN & KONTRAK -->
+            <section id="tab-anggaran" class="hidden space-y-6 pb-10">
+                <div class="flex flex-col md:flex-row justify-between items-center bg-white p-5 rounded-2xl shadow-sm border gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-pln-blue">Pengelolaan Anggaran</h2>
+                        <p class="text-xs text-slate-500 font-medium">Monitoring Realisasi Anggaran & Kontrak</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <select id="filter-jenis-anggaran" onchange="renderAnggaranDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-pln-blue outline-none focus:ring-2 focus:ring-pln-cyan">
+                            <option value="Investasi">Anggaran Investasi</option>
+                            <option value="Investasi Luncuran">Anggaran Investasi Luncuran</option>
+                            <option value="Operasi">Anggaran Operasi</option>
+                        </select>
+                        <button onclick="fetchAnggaranData()" class="bg-pln-cyan hover:bg-cyan-500 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md transition-transform transform hover:-translate-y-0.5">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <!-- MASTER ANGGARAN CARDS & CHART -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-black text-pln-blue mb-4 uppercase tracking-wide border-b pb-2">Ringkasan Pagu Anggaran (<span class="jenis-label">Investasi</span>)</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-slate-50 border rounded-2xl p-5 shadow-sm border-l-4 border-l-pln-blue hover:bg-white transition relative group">
+                            <h6 class="text-xs font-bold uppercase text-slate-400 mb-1">Total Pagu Anggaran</h6>
+                            <h2 id="ang-total" class="text-2xl font-black text-slate-800">Rp 0</h2>
+                            <button onclick="openPaguModal()" class="absolute top-4 right-4 text-slate-300 group-hover:text-pln-cyan transition transform hover:scale-110" title="Edit Pagu Anggaran"><span class="text-lg">✏️</span></button>
+                        </div>
+                        <div class="bg-slate-50 border rounded-2xl p-5 shadow-sm border-l-4 border-l-pln-yellow hover:bg-white transition">
+                            <h6 class="text-xs font-bold uppercase text-slate-400 mb-1">Total Terkontrak</h6>
+                            <h2 id="ang-kontrak" class="text-2xl font-black text-slate-800">Rp 0</h2>
+                            <p id="ang-kontrak-persen" class="text-sm font-bold text-pln-yellow mt-1">0% dari Pagu</p>
+                        </div>
+                        <div class="bg-slate-50 border rounded-2xl p-5 shadow-sm border-l-4 border-l-emerald-500 hover:bg-white transition">
+                            <h6 class="text-xs font-bold uppercase text-slate-400 mb-1">Total Terbayar</h6>
+                            <h2 id="ang-bayar" class="text-2xl font-black text-slate-800">Rp 0</h2>
+                            <p id="ang-bayar-persen" class="text-sm font-bold text-emerald-500 mt-1">0% dari Pagu</p>
+                        </div>
+                        <div class="bg-slate-50 border rounded-2xl p-5 shadow-sm border-l-4 border-l-rose-500 hover:bg-white transition">
+                            <h6 class="text-xs font-bold uppercase text-slate-400 mb-1">Sisa Anggaran Pagu</h6>
+                            <h2 id="ang-sisa" class="text-2xl font-black text-slate-800">Rp 0</h2>
+                            <p id="ang-sisa-persen" class="text-sm font-bold text-rose-500 mt-1">0% Tersisa</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col lg:flex-row gap-6 items-center">
+                        <div class="w-full lg:w-1/3 flex justify-center border p-4 rounded-xl"><div class="w-full max-w-[220px] relative"><canvas id="chart-anggaran"></canvas></div></div>
+                        <div class="w-full lg:w-2/3">
+                            <div class="bg-slate-50 p-4 rounded-xl border text-sm text-slate-600">
+                                <p class="font-bold text-pln-blue mb-2">Informasi Rincian Master Anggaran</p>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><b>Total Pagu:</b> Anggaran awal yang dialokasikan (Bisa diedit lewat tombol pensil).</li>
+                                    <li><b>Terkontrak:</b> Nilai yang telah diikat dalam kontrak (termasuk yang belum dibayar).</li>
+                                    <li><b>Terbayar:</b> Realisasi pembayaran tunai yang sudah dicairkan.</li>
+                                    <li><b>Sisa Anggaran:</b> Sisa ruang anggaran untuk membuat kontrak baru (Pagu dikurangi Terkontrak).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONITORING KONTRAK & TABEL -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-pln-blue text-white p-5 flex justify-between items-center">
+                        <h3 class="text-lg font-black uppercase tracking-wide">Monitoring Pelaksanaan Kontrak</h3>
+                        <button onclick="openKontrakModal()" class="bg-pln-yellow text-pln-blue px-5 py-2 rounded-xl text-sm font-bold shadow-md hover:bg-yellow-400 transition">+ Tambah Kontrak</button>
+                    </div>
+                    <div class="p-6 bg-slate-50 border-b">
+                        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                            <div class="bg-white border rounded-xl p-4 shadow-sm border-l-4 border-l-pln-blue">
+                                <h6 class="text-[10px] font-bold uppercase text-slate-400 mb-1">Total Kontrak</h6>
+                                <h2 id="card-total-kontrak" class="text-3xl font-black text-slate-800">0</h2>
+                            </div>
+                            <div class="bg-white border rounded-xl p-4 shadow-sm border-l-4 border-l-emerald-500">
+                                <h6 class="text-[10px] font-bold uppercase text-slate-400 mb-1">Masih Masa Pekerjaan</h6>
+                                <h2 id="card-masih-masa" class="text-3xl font-black text-emerald-600">0</h2>
+                            </div>
+                            <div class="bg-white border rounded-xl p-4 shadow-sm border-l-4 border-l-rose-500">
+                                <h6 class="text-[10px] font-bold uppercase text-slate-400 mb-1">Lewat Masa Pekerjaan</h6>
+                                <h2 id="card-lewat-masa" class="text-3xl font-black text-rose-600">0</h2>
+                            </div>
+                            <div class="bg-white border rounded-xl p-4 shadow-sm border-l-4 border-l-pln-cyan">
+                                <h6 class="text-[10px] font-bold uppercase text-slate-400 mb-1">Pekerjaan Selesai (VIP)</h6>
+                                <h2 id="card-selesai" class="text-3xl font-black text-pln-cyan">0</h2>
+                            </div>
+                            <div class="bg-white border rounded-xl p-4 shadow-sm border-l-4 border-l-pln-yellow flex flex-col justify-center">
+                                <h6 class="text-[10px] font-bold uppercase text-slate-400 mb-1">Total Nilai Kontrak (+PPN)</h6>
+                                <h2 id="card-total-nilai" class="text-sm font-black text-pln-blue mt-1 lg:text-base xl:text-lg">Rp 0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead id="tabel-head" class="bg-white text-slate-500 uppercase border-b sticky top-0 z-10 shadow-sm"></thead>
+                            <tbody id="tabel-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: MASTER UNIT (ADMIN) -->
+            <section id="tab-units" class="hidden space-y-6 max-w-4xl mx-auto">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h2 class="text-2xl font-black text-pln-blue mb-1">Kelola Unit (ULP)</h2>
+                    <form onsubmit="saveUnit(event)" class="flex gap-3 mb-8 mt-4">
+                        <input type="text" id="new-unit-name" required placeholder="Nama Unit" class="border px-4 py-3 rounded-xl flex-1 focus:ring-2 focus:ring-pln-cyan outline-none">
+                        <button type="submit" class="bg-pln-blue text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-blue-800 transition">Tambah</button>
+                    </form>
+                    <div class="border rounded-xl overflow-hidden shadow-sm">
+                        <div class="bg-slate-100 p-3 border-b font-bold text-slate-700 text-sm">Daftar Unit Terdaftar</div>
+                        <ul id="units-list" class="divide-y divide-slate-100 bg-white"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: MANAJEMEN ROLE (ADMIN) -->
+            <section id="tab-roles" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h2 class="text-2xl font-black text-pln-blue mb-1">Manajemen Akses Pengguna</h2>
+                    <p class="text-sm text-slate-500">Pilih user dari tabel, lalu atur spesifik menu apa saja yang bisa diakses oleh mereka.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-lg overflow-hidden flex flex-col">
+                        <div class="p-5 bg-pln-blue text-white flex items-center gap-2"><span class="text-lg">👥</span><h3 class="font-bold uppercase tracking-wide text-sm">Daftar Pengguna Aktif</h3></div>
+                        <div id="roles-container" class="p-0 flex-1 overflow-x-auto min-h-[300px]">Memuat data user...</div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-pln-cyan shadow-lg overflow-hidden flex flex-col sticky top-6">
+                        <div class="p-5 bg-pln-cyan text-white flex justify-between items-center">
+                            <h3 class="font-bold uppercase tracking-wide text-sm flex items-center gap-2"><span>🛡️</span> Panel Konfigurasi Akses</h3>
+                            <span id="label-setting-user" class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full shadow-inner">-</span>
+                        </div>
+                        
+                        <form id="form-role-akses" onsubmit="saveUserAkses(event)" class="p-6 space-y-6 flex-1 flex flex-col justify-between bg-slate-50/50 opacity-50 pointer-events-none transition-opacity duration-300">
+                            <input type="hidden" id="setting-user-id">
+                            
+                            <div class="bg-white p-4 rounded-xl border shadow-sm">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nama Role Jabatan</label>
+                                <input type="text" id="setting-role-name" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-pln-cyan focus:outline-none font-bold text-pln-blue">
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 border-b pb-1">Kinerja Jaringan</h4>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center space-x-4 p-3 bg-white border rounded-xl hover:border-pln-cyan cursor-pointer shadow-sm"><input type="checkbox" id="perm-dashboard" class="w-5 h-5 text-pln-cyan rounded focus:ring-pln-cyan"><span class="text-sm font-bold text-slate-700">Tabel & Dashboard Kinerja</span></label>
+                                        <label class="flex items-center space-x-4 p-3 bg-white border rounded-xl hover:border-pln-cyan cursor-pointer shadow-sm"><input type="checkbox" id="perm-input" class="w-5 h-5 text-pln-cyan rounded focus:ring-pln-cyan"><span class="text-sm font-bold text-slate-700">Input Eksekusi KPI</span></label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 border-b pb-1 mt-4">Manajemen Keuangan</h4>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center space-x-4 p-3 bg-white border rounded-xl hover:border-pln-cyan cursor-pointer shadow-sm"><input type="checkbox" id="perm-anggaran" class="w-5 h-5 text-pln-cyan rounded focus:ring-pln-cyan"><span class="text-sm font-bold text-slate-700">Akses Pengelolaan Anggaran</span></label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 border-b pb-1 mt-4">Administrator</h4>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center space-x-4 p-3 bg-white border rounded-xl hover:border-pln-cyan cursor-pointer shadow-sm"><input type="checkbox" id="perm-units" class="w-5 h-5 text-pln-cyan rounded focus:ring-pln-cyan"><span class="text-sm font-bold text-slate-700">Kelola Master Unit ULP</span></label>
+                                        <label class="flex items-center space-x-4 p-3 bg-white border rounded-xl hover:border-pln-cyan cursor-pointer shadow-sm"><input type="checkbox" id="perm-roles" class="w-5 h-5 text-pln-cyan rounded focus:ring-pln-cyan"><span class="text-sm font-bold text-slate-700">Manajemen Hak Akses Sistem</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-4"><button type="submit" id="btn-save-perms" class="w-full bg-pln-blue hover:bg-blue-800 text-white font-black py-4 rounded-xl shadow-lg transition-transform transform hover:-translate-y-0.5">💾 SIMPAN KONFIGURASI AKSES</button></div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL EDIT PAGU ANGGARAN -->
+    <div id="pagu-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col border border-slate-200">
+            <div class="bg-pln-blue text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-black text-lg">✏️ Edit Pagu Anggaran</h3>
+                <button onclick="closeModal('pagu-modal')" class="text-xl font-bold hover:text-red-300">&times;</button>
+            </div>
+            <form id="form-pagu" onsubmit="submitPagu(event)" class="p-6 space-y-4 bg-slate-50">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Jenis Anggaran</label>
+                    <input type="text" id="fp-jenis" readonly class="w-full p-2.5 border border-slate-300 rounded-lg bg-slate-100 text-slate-500 font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Nilai Pagu (Rp)</label>
+                    <input type="number" id="fp-nilai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan font-bold text-slate-800">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t mt-4">
+                    <button type="button" onclick="closeModal('pagu-modal')" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batal</button>
+                    <button type="submit" id="btn-save-pagu" class="bg-pln-blue text-white hover:bg-blue-800 px-6 py-2.5 rounded-lg text-sm font-bold shadow-md transition">Simpan Pagu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT KPI BULANAN -->
+    <div id="kpi-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[95vh] border border-slate-200">
+            <div class="bg-pln-blue text-white px-8 py-5 flex justify-between items-center shadow-md z-10"><h3 class="font-black text-xl" id="kpi-modal-title">⚙️ Eksekusi Data KPI Bulanan</h3><button onclick="closeModal('kpi-modal')" class="text-white/60 hover:text-white bg-white/10 rounded-full w-8 h-8 flex items-center justify-center font-bold">&times;</button></div>
+            <form id="kpi-form" onsubmit="saveDataBulanan(event)" class="p-6 md:p-8 overflow-y-auto flex-1 space-y-8 bg-slate-50">
+                <input type="hidden" id="form-id">
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Unit / ULP</label><select id="form-unit" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></select></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kode KPI</label><input type="text" id="form-kode" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kategori</label><input type="text" id="form-kategori" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Tahun</label><input type="text" id="form-tahun" value="2026" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div class="md:col-span-3"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Nama KPI</label><input type="text" id="form-nama" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div class="md:col-span-1"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Satuan</label><input type="text" id="form-satuan" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Polaritas</label><select id="form-polaritas" required class="w-full p-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-pln-cyan"><option value="Positif">Positif</option><option value="Negatif">Negatif</option></select></div>
+                </div>
+                <div><h4 class="font-black text-pln-blue mb-4 text-lg border-b-2 border-pln-cyan pb-2 inline-block">Target & Realisasi Bulanan</h4><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="monthly-inputs-container"></div></div>
+                <div class="flex justify-end space-x-3 pt-6 border-t bg-slate-50 py-4 -mx-8 px-8"><button type="button" onclick="closeModal('kpi-modal')" class="px-6 py-3 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batalkan</button><button type="submit" id="btn-save-modal" class="bg-pln-yellow text-pln-blue hover:bg-yellow-500 px-8 py-3 rounded-xl text-sm font-black shadow-lg transition">Simpan Data</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT KONTRAK ANGGARAN -->
+    <div id="kontrak-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col border border-slate-200">
+            <div class="bg-pln-blue text-white px-6 py-4 flex justify-between items-center"><h3 class="font-black text-lg">📝 Form Input Data Kontrak</h3><button onclick="closeModal('kontrak-modal')" class="text-xl font-bold hover:text-red-300">&times;</button></div>
+            <form id="form-kontrak" onsubmit="submitKontrak(event)" class="p-6 space-y-4 bg-slate-50 overflow-y-auto max-h-[80vh]">
+                <input type="hidden" id="fk-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Jenis Anggaran</label>
+                        <select id="fk-jenis" onchange="toggleFormFields()" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                            <option value="Investasi">Investasi</option>
+                            <option value="Investasi Luncuran">Investasi Luncuran</option>
+                            <option value="Operasi">Operasi</option>
+                        </select>
+                    </div>
+                    <div id="wrap-prk"><label class="block text-xs font-bold text-slate-500 mb-1">No PRK</label><input type="text" id="fk-prk" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">No Kontrak</label><input type="text" id="fk-nokontrak" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div id="wrap-unit"><label class="block text-xs font-bold text-slate-500 mb-1">Unit</label><select id="fk-unit" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white"></select></div>
+                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1">Uraian Pekerjaan</label><input type="text" id="fk-uraian" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Vendor Pelaksana</label><input type="text" id="fk-vendor" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Status</label>
+                        <select id="fk-status" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan bg-white">
+                            <option value="Draft">Draft</option><option value="On Progress">On Progress</option><option value="Pemberkasan">Pemberkasan</option><option value="Input VIP">Input VIP</option><option value="Terbayar">Terbayar</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Mulai</label><input type="date" id="fk-tglmulai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Tanggal Selesai</label><input type="date" id="fk-tglselesai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div><label class="block text-xs font-bold text-slate-500 mb-1">Nilai Kontrak + PPN (Rp)</label><input type="number" id="fk-nilai" required class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                    <div id="wrap-eksekusi"><label class="block text-xs font-bold text-slate-500 mb-1">Nilai Eksekusi / Terbayar (Rp)</label><input type="number" id="fk-eksekusi" class="w-full p-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-pln-cyan"></div>
+                </div>
+                <div class="flex justify-end gap-3 pt-6 border-t mt-4">
+                    <button type="button" onclick="closeModal('kontrak-modal')" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-slate-200 hover:bg-slate-300 transition">Batal</button>
+                    <button type="submit" id="btn-save-kontrak" class="bg-pln-blue text-white hover:bg-blue-800 px-6 py-2.5 rounded-lg text-sm font-bold shadow-md transition">Simpan Kontrak</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<!-- JAVASCRIPT LOGIC -->
+    <script>
+        const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        let currentUser = null, kpiDataList = [], unitDataList = [], allPermissionsData = {};
+        let dataAnggaran = { investasi: [], invLuncuran: [], operasi: [], master: [] };
+        let bigChartInstances = {}, anggaranChartInstance = null;
+
+        const formatRupiah = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+
+        function showToast(msg, type='success') {
+            const t = document.getElementById('toast');
+            t.innerHTML = `<div class="flex items-center gap-2">${type === 'success' ? '✅' : '⚠️'} <span>${msg}</span></div>`;
+            t.className = `fixed top-5 right-5 z-[100] transform translate-y-0 opacity-100 transition-all duration-400 px-6 py-4 rounded-xl shadow-2xl text-white text-sm font-bold border-l-4 ${type==='success'?'bg-emerald-500 border-emerald-700':'bg-rose-500 border-rose-700'}`;
+            setTimeout(() => t.classList.replace('translate-y-0', 'translate-y-[-150px]'), 4000);
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- AUTH ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            btn.innerText = "Memeriksa..."; btn.disabled = true;
+            google.script.run.withSuccessHandler(res => {
+                btn.innerText = "MASUK SISTEM"; btn.disabled = false;
+                if(res.status === 'success') { currentUser = res.user; initApp(); } 
+                else { showToast(res.message, 'error'); }
+            }).processLogin(document.getElementById('username').value, document.getElementById('password').value);
+        }
+
+        function handleLogout() {
+            currentUser = null; 
+            document.getElementById('main-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden'); 
+            document.getElementById('login-form').reset();
+            Object.values(bigChartInstances).forEach(c => c.destroy());
+            if(anggaranChartInstance) anggaranChartInstance.destroy();
+        }
+
+        function initApp() {
+            document.getElementById('login-page').classList.add('hidden'); 
+            document.getElementById('main-page').classList.remove('hidden');
+            document.getElementById('user-fullname').innerText = currentUser.name; 
+            document.getElementById('user-role-badge').innerText = currentUser.role;
+
+            const showKinerja = currentUser.perms.dashboard || currentUser.perms.input;
+            document.getElementById('menu-group-kinerja').classList.toggle('hidden', !showKinerja);
+            document.getElementById('btn-tab-dashboard').classList.toggle('hidden', !currentUser.perms.dashboard);
+            document.getElementById('btn-tab-input').classList.toggle('hidden', !currentUser.perms.input);
+
+            const showAnggaran = currentUser.perms.anggaran;
+            document.getElementById('menu-group-anggaran').classList.toggle('hidden', !showAnggaran);
+            document.getElementById('btn-tab-anggaran').classList.toggle('hidden', !showAnggaran);
+
+            const showAdmin = currentUser.perms.units || currentUser.perms.roles;
+            document.getElementById('menu-group-admin').classList.toggle('hidden', !showAdmin);
+            document.getElementById('btn-tab-units').classList.toggle('hidden', !currentUser.perms.units);
+            document.getElementById('btn-tab-roles').classList.toggle('hidden', !currentUser.perms.roles);
+
+            const isAdmin = currentUser.role === 'Admin';
+            document.getElementById('btn-tambah-kpi').classList.toggle('hidden', !isAdmin);
+
+            let firstTab = 'dashboard';
+            if(!currentUser.perms.dashboard) {
+                if(currentUser.perms.input) firstTab = 'input'; 
+                else if(currentUser.perms.anggaran) firstTab = 'anggaran'; 
+                else if(currentUser.perms.units) firstTab = 'units';
+            }
+            switchTab(firstTab); 
+            loadInitialData(); 
+            if(showAnggaran) fetchAnggaranData();
+        }
+
+        function switchTab(tab) {
+            const allTabs = ['dashboard', 'input', 'units', 'roles', 'anggaran'];
+            allTabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-tab-${t}`);
+                if(btn) { btn.classList.remove('bg-pln-cyan', 'text-white', 'font-black', 'shadow-md'); btn.classList.add('hover:bg-white/10', 'text-blue-100', 'font-medium'); }
+            });
+            const tabEl = document.getElementById(`tab-${tab}`); 
+            if(tabEl) tabEl.classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`btn-tab-${tab}`);
+            if(activeBtn) { activeBtn.classList.remove('hover:bg-white/10', 'text-blue-100', 'font-medium'); activeBtn.classList.add('bg-pln-cyan', 'text-white', 'font-black', 'shadow-md'); }
+        }
+
+        // --- DASHBOARD KPI ---
+        function loadInitialData() {
+            google.script.run.withSuccessHandler(units => {
+                unitDataList = units; 
+                populateUnitDropdowns(); 
+                renderUnitsList();
+                google.script.run.withSuccessHandler(data => { 
+                    kpiDataList = data; 
+                    renderDashboard(); 
+                    renderKpiTable(); 
+                }).getKpiData();
+                if (currentUser && currentUser.perms.roles) loadUsers();
+            }).getUnits();
+        }
+
+        function populateUnitDropdowns() {
+            const opts = unitDataList.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
+            document.getElementById('form-unit').innerHTML = opts; 
+            document.getElementById('fk-unit').innerHTML = opts;
+            document.getElementById('filter-unit-dashboard').innerHTML = `<option value="all">Semua Unit</option>` + opts;
+            document.getElementById('filter-unit-kpi').innerHTML = `<option value="all">Semua Unit</option>` + opts;
+        }
+
+        function getAggregatedData(kpi, filterIndex) {
+            if(filterIndex === 'all') {
+                let tgt = parseFloat(kpi.bulanan[11].target || 0), rls = null;
+                let lastFilled = [...kpi.bulanan].reverse().find(b => b.realisasi !== null && b.realisasi !== "");
+                if (lastFilled) rls = parseFloat(lastFilled.realisasi); 
+                return { target: tgt, realisasi: rls };
+            } else {
+                return kpi.bulanan[parseInt(filterIndex)];
+            }
+        }
+
+        function renderDashboard() {
+            const bln = document.getElementById('filter-bulan').value, unitFilter = document.getElementById('filter-unit-dashboard').value;
+            const tbody = document.getElementById('rekapan-table-body'), chartsGrid = document.getElementById('charts-grid');
+            tbody.innerHTML = ''; chartsGrid.innerHTML = '';
+
+            let filteredKpi = unitFilter !== 'all' ? kpiDataList.filter(k => k.unit === unitFilter) : kpiDataList;
+            let sumPersentase = 0, kpiTercapai = 0, kpiBelum = 0, validKpiCount = 0;
+
+            if (filteredKpi.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500 font-bold bg-slate-50">Belum ada data KPI untuk filter yang dipilih.</td></tr>`;
+                document.getElementById('card-total-kpi').innerText = "0"; document.getElementById('card-avg-capaian').innerText = "0%";
+                document.getElementById('card-tercapai').innerText = "0"; document.getElementById('card-belum').innerText = "0"; 
+                return;
+            }
+
+            Object.values(bigChartInstances).forEach(c => c.destroy()); 
+            bigChartInstances = {};
+
+            filteredKpi.forEach(k => {
+                const data = getAggregatedData(k, bln); let persen = 0;
+                if (data.realisasi !== null && data.realisasi !== "") {
+                    let t = parseFloat(data.target) || 0, r = parseFloat(data.realisasi) || 0;
+                    if (t === 0 && r === 0) persen = 100;
+                    else if (k.polaritas === 'Negatif') persen = (r === 0) ? 100 : (t / r) * 100;
+                    else persen = (t === 0) ? (r > 0 ? 100 : 0) : (r / t) * 100;
+                    
+                    validKpiCount++; 
+                    sumPersentase += Math.min(persen, 100); 
+                    if (persen >= 100) kpiTercapai++; else kpiBelum++;
+                }
+
+                let barColor = persen >= 100 ? 'bg-emerald-500' : (persen >= 80 ? 'bg-pln-yellow' : 'bg-rose-500');
+                let badgePol = k.polaritas === 'Negatif' ? '<span class="text-rose-600 font-bold">(-)</span>' : '<span class="text-pln-blue font-bold">(+)</span>';
+                let status = (data.realisasi === null || data.realisasi === "") ? '<span class="text-slate-400">Kosong</span>' : (persen >= 100) ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold">✅ Tercapai</span>' : '<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-[10px] font-bold">⚠️ Perhatian</span>';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-50">
+                        <td class="p-3"><div class="font-black text-pln-blue text-[11px]">${k.kode}</div><div class="text-[10px] text-slate-500 truncate max-w-[150px]" title="${k.nama}">${k.nama}</div></td>
+                        <td class="p-3 text-center text-[10px]">${badgePol}</td>
+                        <td class="p-3 text-center font-bold text-slate-600">${data.target} <span class="text-[9px] font-normal">${k.satuan}</span></td>
+                        <td class="p-3 text-center font-black text-slate-900">${data.realisasi !== null && data.realisasi !== "" ? data.realisasi : '-'} <span class="text-[9px] font-normal text-slate-500">${k.satuan}</span></td>
+                        <td class="p-3 text-center"><div class="flex flex-col items-center"><span class="text-[10px] font-black text-slate-700 mb-0.5">${persen.toFixed(1)}%</span><div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden"><div class="${barColor} h-1.5 rounded-full" style="width: ${Math.min(persen,100)}%"></div></div></div></td>
+                        <td class="p-3 text-center">${status}</td>
+                    </tr>`;
+
+                chartsGrid.innerHTML += `
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col transition hover:border-pln-cyan">
+                        <div class="mb-3 flex justify-between items-start">
+                            <h4 class="font-black text-pln-blue text-xs leading-tight truncate pr-2" title="${k.nama}">${k.kode} - ${k.nama}</h4>
+                            <span class="text-[9px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border shadow-sm">${k.unit || '-'}</span>
+                        </div>
+                        <div class="relative flex-1 min-h-[160px]"><canvas id="chart-big-${k.id}"></canvas></div>
+                    </div>`;
+            });
+
+            document.getElementById('card-total-kpi').innerText = filteredKpi.length;
+            document.getElementById('card-avg-capaian').innerText = (validKpiCount > 0 ? Math.min((sumPersentase / validKpiCount), 100).toFixed(1) : 0) + '%';
+            document.getElementById('card-tercapai').innerText = kpiTercapai; 
+            document.getElementById('card-belum').innerText = kpiBelum;
+
+            filteredKpi.forEach(k => {
+                const ctx = document.getElementById(`chart-big-${k.id}`);
+                if(ctx) {
+                    bigChartInstances[k.id] = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],
+                            datasets: [
+                                { label: 'Target', data: k.bulanan.map(b => b.target || 0), borderColor: '#0054a6', borderDash: [3, 3], backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 1, tension: 0.1 },
+                                { label: 'Realisasi', data: k.bulanan.map(b => b.realisasi || 0), borderColor: k.polaritas === 'Negatif' ? '#f43f5e' : '#00a2e9', backgroundColor: k.polaritas === 'Negatif' ? 'rgba(244, 63, 94, 0.1)' : 'rgba(0, 162, 233, 0.15)', borderWidth: 2, pointRadius: 3, fill: true, tension: 0.3 }
+                            ]
+                        }, 
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 8, font: {size: 9} } } }, scales: { y: { beginAtZero: true, ticks: {font: {size: 9}} }, x: { grid: { display: false }, ticks: {font: {size: 8}} } } }
+                    });
+                }
+            });
+        }
+
+// --- INPUT KPI & MODAL KPI ---
+        function renderKpiTable() {
+            const unitFilter = document.getElementById('filter-unit-kpi').value;
+            const tbody = document.getElementById('kpi-table-body');
+            tbody.innerHTML = '';
+            
+            let filteredKpi = unitFilter !== 'all' ? kpiDataList.filter(k => k.unit === unitFilter) : kpiDataList;
+
+            filteredKpi.forEach(k => {
+                const isAdmin = currentUser.role === 'Admin';
+                const btnLabel = isAdmin ? '⚙️ Setting Target & KPI' : '📝 Input Realisasi';
+                const btnClass = isAdmin ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-pln-yellow text-pln-blue hover:bg-yellow-500';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition border-b">
+                        <td class="p-4"><span class="font-bold text-xs bg-pln-cyan/10 text-pln-blue px-3 py-1.5 rounded-lg border border-pln-cyan/20">${k.unit || '-'}</span></td>
+                        <td class="p-4"><span class="font-black text-slate-800">${k.kode}</span><br><span class="text-xs font-medium text-slate-500">${k.nama}</span></td>
+                        <td class="p-4 text-center font-bold text-slate-400">${k.tahun}</td>
+                        <td class="p-4 text-center"><button onclick="editKpi('${k.id}')" class="${btnClass} px-4 py-2 rounded-xl text-xs font-bold shadow-md transition-transform transform hover:-translate-y-0.5 whitespace-nowrap">${btnLabel}</button></td>
+                    </tr>`;
+            });
+        }
+
+        function openKpiModal() {
+            if (currentUser.role !== 'Admin') { showToast("Hanya Admin yang dapat membuat KPI Baru!", "error"); return; }
+            document.getElementById('kpi-form').reset();
+            document.getElementById('form-id').value = 'KPI-' + Date.now();
+            
+            ['unit','kode','kategori','satuan','polaritas','tahun','nama'].forEach(f => {
+                const el = document.getElementById(`form-${f}`);
+                el.disabled = false; el.classList.remove('bg-slate-100', 'text-slate-500'); el.classList.add('bg-white');
+            });
+            buildMonthlyInputs(null);
+            document.getElementById('kpi-modal').classList.remove('hidden');
+        }
+
+        function editKpi(id) {
+            const k = kpiDataList.find(x => x.id === id);
+            document.getElementById('form-id').value = k.id;
+            const isAdmin = currentUser.role === 'Admin';
+            
+            ['unit','kode','kategori','satuan','polaritas','tahun','nama'].forEach(f => {
+                const el = document.getElementById(`form-${f}`);
+                if(el) { 
+                    el.value = k[f] || (f === 'polaritas' ? 'Positif' : ''); 
+                    el.disabled = !isAdmin; 
+                    if(!isAdmin) {
+                        el.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500'); el.classList.remove('bg-white');
+                    } else {
+                        el.classList.remove('bg-slate-100', 'cursor-not-allowed', 'text-slate-500'); el.classList.add('bg-white');
+                    }
+                }
+            });
+            buildMonthlyInputs(k.bulanan);
+            document.getElementById('kpi-modal').classList.remove('hidden');
+        }
+
+        function buildMonthlyInputs(bulanan) {
+            const cont = document.getElementById('monthly-inputs-container');
+            const isAdmin = currentUser.role === 'Admin';
+            cont.innerHTML = '';
+            
+            for(let i=0; i<12; i++) {
+                const b = bulanan ? bulanan[i] : {target: 0, realisasi: null};
+                const targetInputTag = isAdmin 
+                    ? `<input type="number" step="any" id="tgt-${i}" value="${b.target}" class="w-full border-slate-300 border p-2 rounded-lg text-sm bg-white focus:ring-2 focus:ring-pln-cyan outline-none transition font-medium">`
+                    : `<input type="number" step="any" id="tgt-${i}" value="${b.target}" disabled class="w-full border-slate-200 border p-2 rounded-lg text-sm bg-slate-100 cursor-not-allowed text-slate-500 font-medium">`;
+
+                cont.innerHTML += `
+                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex flex-col hover:border-pln-cyan transition-colors group">
+                    <span class="font-black text-sm text-pln-blue mb-3 border-b-2 border-slate-100 pb-1.5 group-hover:border-pln-cyan transition-colors">${MONTHS[i]}</span>
+                    <div class="flex flex-col space-y-3">
+                        <div>
+                            <label class="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1 block">Target</label>
+                            ${targetInputTag}
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-pln-cyan uppercase font-bold tracking-wider mb-1 block">Realisasi</label>
+                            <input type="number" step="any" id="rls-${i}" value="${b.realisasi!==null ? b.realisasi : ''}" class="w-full border-pln-cyan/40 border-2 p-2 rounded-lg text-sm bg-blue-50/50 focus:border-pln-cyan focus:ring-2 focus:ring-pln-cyan/20 outline-none transition font-black text-pln-blue">
+                        </div>
+                    </div>
+                </div>`;
+            }
+        }
+        
+        function saveDataBulanan(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-modal');
+            btn.innerText = "⏳ Menyimpan Data...";  btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            const payload = {
+                id: document.getElementById('form-id').value, unit: document.getElementById('form-unit').value,
+                kode: document.getElementById('form-kode').value, kategori: document.getElementById('form-kategori').value,
+                tahun: document.getElementById('form-tahun').value, nama: document.getElementById('form-nama').value,
+                satuan: document.getElementById('form-satuan').value, polaritas: document.getElementById('form-polaritas').value,
+                bulanan: []
+            };
+            for (let i = 0; i < 12; i++) {
+                payload.bulanan.push({
+                    target: document.getElementById(`tgt-${i}`).value || 0,
+                    realisasi: document.getElementById(`rls-${i}`).value || ""
+                });
+            }
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    btn.innerText = "Simpan Data"; btn.disabled = false; btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                    if(res.status === 'success') {
+                        showToast("Data KPI berhasil disimpan ke server!"); closeModal('kpi-modal'); loadInitialData(); 
+                    } else { showToast("Gagal menyimpan: " + res.message, 'error'); }
+                })
+                .withFailureHandler(err => {
+                    btn.innerText = "Simpan Data"; btn.disabled = false; btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                    showToast("Server Error: " + err.message, 'error');
+                }).saveKpiData(payload); 
+        }
+
+        // --- DASHBOARD ANGGARAN & KONTRAK ---
+        function fetchAnggaranData() {
+            google.script.run.withSuccessHandler(data => { dataAnggaran = data; renderAnggaranDashboard(); }).getKontrakData();
+        }
+
+        function getStatusBadge(status) {
+            const colors = { 'Draft': 'bg-slate-200 text-slate-700', 'On Progress': 'bg-blue-100 text-blue-700', 'Pemberkasan': 'bg-yellow-100 text-yellow-700', 'Input VIP': 'bg-purple-100 text-purple-700', 'Terbayar': 'bg-emerald-100 text-emerald-700' };
+            return `<span class="px-2 py-1 rounded-md text-[10px] font-bold ${colors[status]||'bg-slate-100 text-slate-800'}">${status}</span>`;
+        }
+
+        function getSisaWaktuBadge(tglSelesai, status) {
+            if (status === 'Input VIP' || status === 'Terbayar') {
+                return `<span class="text-pln-blue font-bold bg-blue-50 px-2 py-1 rounded border border-blue-200 shadow-sm">✔️ Selesai</span>`;
+            }
+
+            if(!tglSelesai) return '<span class="text-slate-400">-</span>';
+            const diffDays = Math.ceil((new Date(tglSelesai) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return `<span class="text-rose-600 font-bold bg-rose-50 px-2 py-1 rounded border border-rose-200 shadow-sm">Lewat ${Math.abs(diffDays)} Hari</span>`;
+            if (diffDays === 0) return `<span class="text-yellow-600 font-bold bg-yellow-50 px-2 py-1 rounded border border-yellow-200 shadow-sm">Hari Ini Bts Waktu</span>`;
+            
+            return `<span class="text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded border border-emerald-200 shadow-sm">${diffDays} Hari Lagi</span>`;
+        }
+
+        function isMasihMasa(tglSelesai, status) { 
+            if (status === 'Input VIP' || status === 'Terbayar') return true; 
+            return !tglSelesai || new Date(tglSelesai) >= new Date().setHours(0,0,0,0); 
+        }
+
+        function renderAnggaranDashboard() {
+            const jenis = document.getElementById('filter-jenis-anggaran').value;
+            document.querySelectorAll('.jenis-label').forEach(el => el.innerText = jenis);
+            
+            const isInv = (jenis === 'Investasi' || jenis === 'Investasi Luncuran');
+            let listK = isInv ? (jenis==='Investasi' ? dataAnggaran.investasi : dataAnggaran.invLuncuran) : dataAnggaran.operasi;
+            
+            let mData = dataAnggaran.master.find(m => m.jenis === jenis);
+            let tPagu = mData ? mData.pagu : 0;
+            
+            let tKontrakDinamis = 0;
+            let tBayarDinamis = 0;
+            
+            listK.forEach(k => {
+                tKontrakDinamis += (k.nilai || 0);
+                if (isInv) {
+                    tBayarDinamis += (k.eksekusi || 0);
+                } else {
+                    if (k.status === 'Terbayar') tBayarDinamis += (k.nilai || 0);
+                }
+            });
+
+            let tSisaM = tPagu - tKontrakDinamis;
+            
+            document.getElementById('ang-total').innerText = formatRupiah(tPagu);
+            document.getElementById('ang-kontrak').innerText = formatRupiah(tKontrakDinamis);
+            document.getElementById('ang-kontrak-persen').innerText = `${tPagu>0 ? ((tKontrakDinamis/tPagu)*100).toFixed(1):0}% dari Pagu`;
+            document.getElementById('ang-bayar').innerText = formatRupiah(tBayarDinamis);
+            document.getElementById('ang-bayar-persen').innerText = `${tPagu>0 ? ((tBayarDinamis/tPagu)*100).toFixed(1):0}% dari Pagu`;
+            document.getElementById('ang-sisa').innerText = formatRupiah(tSisaM);
+            document.getElementById('ang-sisa-persen').innerText = `${tPagu>0 ? ((tSisaM/tPagu)*100).toFixed(1):0}% Tersisa`;
+
+            if (anggaranChartInstance) anggaranChartInstance.destroy();
+            const ctxAng = document.getElementById('chart-anggaran').getContext('2d');
+            anggaranChartInstance = new Chart(ctxAng, {
+                type: 'doughnut', 
+                data: { 
+                    labels: ['Sisa Pagu', 'Terkontrak (Belum Bayar)', 'Sudah Terbayar'], 
+                    datasets: [{ 
+                        data: [Math.max(0, tSisaM), Math.max(0, tKontrakDinamis - tBayarDinamis), tBayarDinamis], 
+                        backgroundColor: ['#f43f5e', '#fdb714', '#10b981'], 
+                        borderWidth: 0, hoverOffset: 5 
+                    }] 
+                }, 
+                options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: {size: 10} } } } }
+            });
+
+            let tNilai = 0, mBerjalan = 0, mLewat = 0, mSelesai = 0;
+            const tBody = document.getElementById('tabel-body'); 
+            tBody.innerHTML = '';
+
+            let tHead = `<tr><th class="p-3">No Kontrak & Vendor</th><th class="p-3">Uraian Pekerjaan</th>`;
+            if(isInv) tHead += `<th class="p-3">PRK & Unit</th>`;
+            tHead += `<th class="p-3">Status</th><th class="p-3">Nilai Kontrak</th><th class="p-3">Masa Waktu</th>`;
+            if(isInv) tHead += `<th class="p-3 text-center">Realisasi (%)</th>`;
+            tHead += `<th class="p-3">Sisa Hari</th><th class="p-3 text-center">Aksi</th></tr>`;
+            document.getElementById('tabel-head').innerHTML = tHead;
+
+            listK.forEach(k => {
+                tNilai += k.nilai; 
+                
+                if (k.status === 'Input VIP' || k.status === 'Terbayar') {
+                    mSelesai++;
+                } else {
+                    if (!k.tgl_selesai || new Date(k.tgl_selesai) >= new Date().setHours(0,0,0,0)) {
+                        mBerjalan++;
+                    } else {
+                        mLewat++;
+                    }
+                }
+                
+                let html = `<tr class="hover:bg-slate-50 border-b border-slate-100 transition">
+                    <td class="p-3"><div class="font-black text-pln-blue">${k.no_kontrak}</div><div class="text-[10px] text-slate-500 bg-slate-100 inline-block px-1 rounded">${k.vendor}</div></td>
+                    <td class="p-3"><div class="text-xs font-bold text-slate-700 whitespace-normal break-words max-w-[200px]" title="${k.uraian}">${k.uraian}</div></td>`;
+                
+                if(isInv) html += `<td class="p-3"><div class="text-xs font-bold text-slate-700">${k.prk}</div><div class="text-[10px] text-slate-400">${k.unit}</div></td>`;
+                
+                html += `<td class="p-3">${getStatusBadge(k.status)}</td>
+                         <td class="p-3 font-black text-slate-700">${formatRupiah(k.nilai)}</td>
+                         <td class="p-3 text-[10px] text-slate-500 whitespace-nowrap"><span class="font-bold text-slate-400">M:</span> ${k.tgl_mulai}<br><span class="font-bold text-slate-400">S:</span> ${k.tgl_selesai}</td>`;
+                
+                if(isInv) {
+                    let p = k.nilai > 0 ? ((k.eksekusi / k.nilai) * 100).toFixed(1) : 0;
+                    html += `<td class="p-3 text-center"><div class="text-[11px] font-bold text-pln-cyan mb-1">${formatRupiah(k.eksekusi)}</div><div class="w-20 mx-auto bg-slate-200 h-1.5 rounded-full"><div class="bg-pln-cyan h-1.5 rounded-full" style="width:${Math.min(p,100)}%"></div></div><span class="text-[9px] font-bold text-slate-400">${p}%</span></td>`;
+                }
+                
+                html += `<td class="p-3">${getSisaWaktuBadge(k.tgl_selesai, k.status)}</td>
+                         <td class="p-3 text-center"><button onclick="editKontrak('${k.id}')" class="bg-slate-200 hover:bg-slate-300 text-pln-blue px-3 py-1.5 rounded-lg text-[10px] font-black shadow-sm transition-transform transform hover:-translate-y-0.5 whitespace-nowrap">✏️ Edit</button></td></tr>`;
+                tBody.innerHTML += html;
+            });
+            
+            if(listK.length === 0) tBody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-400 font-bold bg-slate-50">Belum ada data kontrak.</td></tr>`;
+
+            document.getElementById('card-total-kontrak').innerText = listK.length;
+            document.getElementById('card-masih-masa').innerText = mBerjalan;
+            document.getElementById('card-lewat-masa').innerText = mLewat;
+            document.getElementById('card-selesai').innerText = mSelesai;
+            document.getElementById('card-total-nilai').innerText = formatRupiah(tNilai);
+        }
+
+        // --- EDIT PAGU MODAL ---
+        function openPaguModal() {
+            const jenis = document.getElementById('filter-jenis-anggaran').value;
+            document.getElementById('fp-jenis').value = jenis;
+            let mData = dataAnggaran.master.find(m => m.jenis === jenis);
+            document.getElementById('fp-nilai').value = mData ? mData.pagu : 0;
+            document.getElementById('pagu-modal').classList.remove('hidden');
+        }
+
+        function submitPagu(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-pagu');
+            btn.innerText = "⏳ Menyimpan..."; btn.disabled = true;
+            const jenis = document.getElementById('fp-jenis').value;
+            const pagu = parseFloat(document.getElementById('fp-nilai').value) || 0;
+
+            google.script.run.withSuccessHandler(res => {
+                btn.innerText = "Simpan Pagu"; btn.disabled = false;
+                if(res.status === 'success') { showToast("Pagu Anggaran berhasil diupdate!"); closeModal('pagu-modal'); fetchAnggaranData(); }
+                else { showToast(res.message, 'error'); }
+            }).updatePaguAnggaran(jenis, pagu);
+        }
+
+        // --- FORM KONTRAK MODAL ---
+        function toggleFormFields() {
+            const j = document.getElementById('fk-jenis').value; 
+            const isInv = (j === 'Investasi' || j === 'Investasi Luncuran');
+            document.getElementById('wrap-prk').classList.toggle('hidden', !isInv);
+            document.getElementById('wrap-unit').classList.toggle('hidden', !isInv);
+            document.getElementById('wrap-eksekusi').classList.toggle('hidden', !isInv);
+        }
+
+        function openKontrakModal() {
+            document.getElementById('form-kontrak').reset();
+            document.getElementById('fk-id').value = 'KTR-' + Date.now();
+            
+            const fkJenis = document.getElementById('fk-jenis');
+            fkJenis.value = document.getElementById('filter-jenis-anggaran').value;
+            fkJenis.disabled = false;
+            
+            toggleFormFields(); 
+            document.getElementById('kontrak-modal').classList.remove('hidden');
+        }
+        
+        function editKontrak(id) {
+            const jenis = document.getElementById('filter-jenis-anggaran').value;
+            const isInv = (jenis === 'Investasi' || jenis === 'Investasi Luncuran');
+            
+            const listK = isInv ? (jenis === 'Investasi' ? dataAnggaran.investasi : dataAnggaran.invLuncuran) : dataAnggaran.operasi;
+            const k = listK.find(item => item.id === id);
+            
+            if(!k) {
+                showToast("Data kontrak tidak ditemukan!", "error");
+                return;
+            }
+
+            document.getElementById('fk-id').value = k.id;
+            
+            const fkJenis = document.getElementById('fk-jenis');
+            fkJenis.value = jenis;
+            fkJenis.disabled = true; 
+
+            toggleFormFields();
+
+            if (isInv) {
+                document.getElementById('fk-prk').value = k.prk || '';
+                document.getElementById('fk-unit').value = k.unit || '';
+                document.getElementById('fk-eksekusi').value = k.eksekusi || 0;
+            }
+
+            document.getElementById('fk-nokontrak').value = k.no_kontrak || '';
+            document.getElementById('fk-uraian').value = k.uraian || '';
+            document.getElementById('fk-vendor').value = k.vendor || '';
+            document.getElementById('fk-status').value = k.status || '';
+            document.getElementById('fk-tglmulai').value = k.tgl_mulai || '';
+            document.getElementById('fk-tglselesai').value = k.tgl_selesai || '';
+            document.getElementById('fk-nilai').value = k.nilai || 0;
+
+            document.getElementById('kontrak-modal').classList.remove('hidden');
+        }
+
+        function submitKontrak(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-kontrak');
+            btn.innerText = "⏳ Menyimpan..."; btn.disabled = true;
+
+            const payload = {
+                id: document.getElementById('fk-id').value, jenis: document.getElementById('fk-jenis').value,
+                no_kontrak: document.getElementById('fk-nokontrak').value, uraian: document.getElementById('fk-uraian').value,
+                vendor: document.getElementById('fk-vendor').value, status: document.getElementById('fk-status').value,
+                tgl_mulai: document.getElementById('fk-tglmulai').value, tgl_selesai: document.getElementById('fk-tglselesai').value,
+                nilai: parseFloat(document.getElementById('fk-nilai').value) || 0,
+                prk: document.getElementById('fk-prk').value || '', unit: document.getElementById('fk-unit').value || '',
+                eksekusi: parseFloat(document.getElementById('fk-eksekusi').value) || 0
+            };
+
+            google.script.run.withSuccessHandler(res => {
+                btn.innerText = "Simpan Kontrak"; btn.disabled = false;
+                if(res.status === 'success') { showToast("Kontrak berhasil disimpan!"); closeModal('kontrak-modal'); fetchAnggaranData(); }
+                else { showToast(res.message, 'error'); }
+            }).saveKontrak(payload);
+        }
+
+        // --- MANAJEMEN UNIT & ROLES ---
+        function renderUnitsList() {
+            document.getElementById('units-list').innerHTML = unitDataList.map(u => `<li class="py-4 px-5 flex justify-between hover:bg-slate-50 transition"><span class="font-bold text-slate-700">${u.name}</span><span class="text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-md border">${u.id}</span></li>`).join('');
+        }
+
+        function saveUnit(e) {
+            e.preventDefault();
+            google.script.run.withSuccessHandler(() => {
+                document.getElementById('new-unit-name').value = '';
+                showToast("Unit baru berhasil ditambahkan!");
+                loadInitialData();
+            }).saveUnitData(document.getElementById('new-unit-name').value);
+        }
+
+        function loadUsers() {
+            google.script.run.withSuccessHandler(res => {
+                allPermissionsData = res.perms; 
+                document.getElementById('roles-container').innerHTML = `
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 border-b-2 border-slate-200">
+                            <tr><th class="p-4 text-pln-blue font-bold">Nama User</th><th class="p-4 text-pln-blue font-bold">Role Aktif</th><th class="p-4 text-center text-pln-blue font-bold">Aksi</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${res.users.map(u => `
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4"><div class="font-bold text-slate-700">${u.name}</div><div class="text-[10px] font-bold text-slate-400 mt-1 uppercase">@${u.username}</div></td>
+                                <td class="p-4"><span class="bg-pln-yellow/20 border border-pln-yellow/50 text-yellow-700 px-3 py-1 rounded-full font-bold text-[10px] uppercase shadow-sm">${u.role}</span></td>
+                                <td class="p-4 text-center"><button type="button" onclick="editUserRole('${u.id}', '${u.name}', '${u.role}')" class="bg-slate-200 hover:bg-slate-300 text-pln-blue px-4 py-2 rounded-lg text-xs font-black shadow-sm transition-transform transform hover:-translate-y-0.5">⚙️ Setting</button></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            }).getUsersAndPerms(); 
+        }
+
+        function editUserRole(id, name, role) {
+            document.getElementById('label-setting-user').innerText = name;
+            document.getElementById('setting-user-id').value = id;
+            document.getElementById('setting-role-name').value = role;
+            
+            const isRootAdmin = (role === 'Admin');
+            const roleInput = document.getElementById('setting-role-name');
+            roleInput.disabled = isRootAdmin;
+            isRootAdmin ? roleInput.classList.add('bg-slate-100', 'text-slate-500') : roleInput.classList.remove('bg-slate-100', 'text-slate-500');
+
+            const p = allPermissionsData[role] || {};
+            document.getElementById('perm-dashboard').checked = p.dashboard || false;
+            document.getElementById('perm-input').checked = p.input || false;
+            document.getElementById('perm-units').checked = p.units || false;
+            document.getElementById('perm-roles').checked = p.roles || false;
+            document.getElementById('perm-anggaran').checked = p.anggaran || false;
+
+            const form = document.getElementById('form-role-akses');
+            form.classList.remove('opacity-50', 'pointer-events-none');
+        }
+
+        function saveUserAkses(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-perms');
+            btn.innerText = "⏳ Menyimpan Konfigurasi..."; btn.disabled = true;
+
+            const userId = document.getElementById('setting-user-id').value;
+            const roleName = document.getElementById('setting-role-name').value;
+            
+            const payload = {
+                dashboard: document.getElementById('perm-dashboard').checked, input: document.getElementById('perm-input').checked,
+                units: document.getElementById('perm-units').checked, roles: document.getElementById('perm-roles').checked,
+                anggaran: document.getElementById('perm-anggaran').checked
+            };
+
+            google.script.run.withSuccessHandler(res => {
+                btn.innerText = "💾 SIMPAN KONFIGURASI AKSES"; btn.disabled = false;
+                if(res.status === 'success') { showToast(`Akses untuk ${roleName} berhasil disimpan!`); loadUsers(); } 
+                else { showToast("Gagal menyimpan: " + res.message, 'error'); }
+            }).updateUserAccess(userId, roleName, payload);
+        }
+
+    </script>
+</body>
+</html>
