@@ -14,6 +14,27 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
 
+const API_URL = https://script.google.com/macros/s/AKfycbwyzTebOXSeFWCS0Vj5SSJAYT1e7u8Wf02A4Fw30hPM5LJL-G4wjWVHIcwja842j1Pn/exec;
+
+async function apiGet(action) {
+  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
+    method: 'GET',
+    redirect: 'follow'
+  });
+  return res.json();
+}
+
+async function apiPost(action, body = {}) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...body })
+  });
+  return res.json();
+}
+
+    
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-5 right-5 z-[100] transform translate-y-[-150px] opacity-0 transition-all duration-300 px-6 py-4 rounded-xl shadow-2xl text-white text-sm font-bold border-l-4"></div>
 
